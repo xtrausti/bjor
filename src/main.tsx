@@ -97,13 +97,13 @@ function Join({ onJoin }: { onJoin(guest: Guest): void }) {
   </main>;
 }
 
-function BeerTitle({ beer, total }: { beer: Beer; total: number }) {
+function BeerTitle({ beer, total, simple }: { beer: Beer; total: number; simple: boolean }) {
   const meta = [beer.brewery, beer.style, beer.abv === null ? null : beer.abv.toLocaleString('is-IS') + '%'].filter(Boolean);
   return <>
     <p className="mb-1 text-candle">Bjór {beer.position} af {total}</p>
-    <h1>{beer.name}</h1>
+    {simple ? <h2>{beer.name}</h2> : <h1>{beer.name}</h1>}
     {meta.length > 0 && <p className="muted mt-2">{meta.join(' · ')}</p>}
-    {beer.image_url && /^https:\/\//i.test(beer.image_url) && <img className="mt-3 max-h-44 max-w-full rounded-xl object-contain"
+    {!simple && beer.image_url && /^https:\/\//i.test(beer.image_url) && <img className="mt-3 max-h-44 max-w-full rounded-xl object-contain"
       src={beer.image_url} alt="" referrerPolicy="no-referrer" />}
   </>;
 }
@@ -123,16 +123,41 @@ function RatingFields({ beer, state, rating, editable, change }: {
         </button>)}
       </div>
     </fieldset>)}
-    {state.event.tags.length > 0 && <fieldset disabled={!editable}>
+    {!state.event.simple_ballot && state.event.tags.length > 0 && <fieldset disabled={!editable}>
       <legend className="mb-2 font-bold">Bragðmerki <span className="muted text-sm font-normal">(valfrjálst)</span></legend>
       <div className="flex flex-wrap gap-2">
         {state.event.tags.map(tag => <button key={tag} type="button" className="option" aria-pressed={rating.tags.includes(tag)}
           onClick={() => change({ ...rating, tags: rating.tags.includes(tag) ? rating.tags.filter(value => value !== tag) : [...rating.tags, tag] })}>{tag}</button>)}
       </div>
     </fieldset>}
-    <label for={'comment-' + beer.id} className="block font-bold">Ein setning um bjórinn <span className="muted text-sm font-normal">(valfrjálst)</span></label>
-    <textarea id={'comment-' + beer.id} className="field" rows={2} maxLength={140} value={rating.comment ?? ''} disabled={!editable}
-      onInput={event => change({ ...rating, comment: event.currentTarget.value })} />
+    {!state.event.simple_ballot && <>
+      <label for={'comment-' + beer.id} className="block font-bold">Ein setning um bjórinn <span className="muted text-sm font-normal">(valfrjálst)</span></label>
+      <textarea id={'comment-' + beer.id} className="field" rows={2} maxLength={140} value={rating.comment ?? ''} disabled={!editable}
+        onInput={event => change({ ...rating, comment: event.currentTarget.value })} />
+    </>}
+  </div>;
+}
+
+function BeerPicker({ state, selected, onSelect }: { state: State; selected?: string; onSelect(beer: Beer): void }) {
+  return <div className="mb-5">
+    <h1 id="choose-beer">Veldu bjór</h1>
+    <nav className="beer-picker mt-3" aria-labelledby="choose-beer">
+      {state.beers.map(beer => {
+        const photo = beer.image_url && /^https:\/\//i.test(beer.image_url) ? beer.image_url : null;
+        const rated = state.ratings.find(rating => rating.beer_id === beer.id);
+        const questions = state.questions.filter(question => question.beer_id === beer.id);
+        const answered = rated && state.event.categories.length > 0
+          && state.event.categories.every(category => Number.isInteger(rated.scores[category.key]))
+          && questions.every(question => state.answers.some(answer => answer.question_id === question.id));
+        return <button className="option beer-card" type="button" key={beer.id} aria-pressed={selected === beer.id} onClick={() => onSelect(beer)}>
+          <span className="beer-card-photo" aria-hidden="true">
+            {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : <span>🍺</span>}
+          </span>
+          <span className="font-bold">{beer.name}</span>
+          <span className="text-sm">{answered ? 'Vistað ✓' : beer.voting_open ? 'Opið' : 'Lokað'}</span>
+        </button>;
+      })}
+    </nav>
   </div>;
 }
 
@@ -150,6 +175,7 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
   const flushing = useRef(false);
   const version = useRef(0);
   const debounce = useRef<ReturnType<typeof setTimeout>>();
+  const ballot = useRef<HTMLElement>(null);
 
   function setQueue(value: Pending) {
     queue.current = value;
@@ -221,15 +247,23 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
   }, [guest.token]);
 
   function change(rating: Rating) {
+    if (state?.event.simple_ballot) {
+      const scores = Object.fromEntries(state.event.categories.flatMap(category => {
+        const value = rating.scores[category.key];
+        return value === undefined ? [] : [[category.key, value]];
+      }));
+      rating = { ...rating, scores };
+    }
     readyAt.current = Date.now() + 500;
     setQueue({ ...queue.current, [rating.beer_id]: { rating } });
     clearTimeout(debounce.current);
     debounce.current = setTimeout(() => { void flush(); }, 510);
   }
 
+  const simple = state?.event.simple_ballot === true;
   const live = state?.beers.find(beer => beer.id === state.event.active_beer_id);
-  const beer = state?.beers.find(item => item.id === selected) ?? live;
-  const canEdit = Boolean(beer?.voting_open && live && beer.position <= live.position);
+  const beer = state?.beers.find(item => item.id === selected) ?? live ?? (simple ? state?.beers.find(item => item.voting_open) : undefined);
+  const canEdit = Boolean(beer?.voting_open && (simple || (live && beer.position <= live.position)));
   const saved = state?.ratings.find(rating => rating.beer_id === beer?.id);
   const current = beer && (pending[beer.id]?.rating ?? saved ?? { beer_id: beer.id, scores: {}, tags: [], comment: null });
   function updateAnswer(answer:State['answers'][number]) {
@@ -259,20 +293,28 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
         })}
       </ul> : <p className="muted mt-2">Engar einkunnir enn.</p>}
     </section> : <>
+      {simple && state.beers.length > 0 && <BeerPicker state={state} selected={beer?.id} onSelect={item => {
+        setSelected(item.id);
+        requestAnimationFrame(() => {
+          ballot.current?.focus({ preventScroll: true });
+          ballot.current?.scrollIntoView({ block: 'start' });
+        });
+      }}/>}
       {state.general_questions_open&&<Questions state={state} token={guest.token} update={updateAnswer}/>}
       {beer && current ? <>
-        <BeerTitle beer={beer} total={state.beers.length} />
-        <section className="panel">
+        <BeerTitle beer={beer} total={state.beers.length} simple={simple} />
+        <section className="panel" ref={ballot} tabIndex={simple ? -1 : undefined} aria-label={simple ? beer.name : undefined}>
           <div className="mb-4">
             <p className="font-bold text-candle">{canEdit ? 'Opið fyrir einkunnir' : 'Lokað 🔒'}</p>
             <p className="muted mt-1 text-sm" role="status">{pending[beer.id]?.error
               ?? (pending[beer.id] ? connection ? 'Vistar…' : 'Einkunn bíður sendingar' : saved ? 'Vistað ✓' : '')}</p>
           </div>
           <RatingFields beer={beer} state={state} rating={current} editable={canEdit} change={change} />
+          {simple && !state.general_questions_open && <Questions compact state={state} token={guest.token} beerId={beer.id} update={updateAnswer}/>}
         </section>
-        {!state.general_questions_open&&beer.id===live?.id&&<Questions state={state} token={guest.token} beerId={beer.id} update={updateAnswer}/>}
-      </> : <p className="banner">Bíddu eftir að stjórnandi velji bjór.</p>}
-      {state.beers.length > 0 && <nav className="flex flex-wrap gap-2" aria-label="Bjórar í smakkinu">
+        {!simple&&!state.general_questions_open&&beer.id===live?.id&&<Questions state={state} token={guest.token} beerId={beer.id} update={updateAnswer}/>}
+      </> : <p className="banner">{simple ? 'Bíddu þar til opnað verður fyrir atkvæði.' : 'Bíddu eftir að stjórnandi velji bjór.'}</p>}
+      {!simple && state.beers.length > 0 && <nav className="flex flex-wrap gap-2" aria-label="Bjórar í smakkinu">
         {state.beers.map(item => {
           const entry = state.ratings.find(r => r.beer_id === item.id);
           const done = entry && state.event.categories.length > 0 && state.event.categories.every(cat => Number.isInteger(entry.scores[cat.key]));

@@ -19,13 +19,15 @@ export function EventForm({state,action}:{state:AdminState;action:FormAction}) {
   const e=state.event;
   return <form className="panel admin-form" onSubmit={event=>{
     const d=form(event);
-    void action('admin_upsert_event',{p_event:{name:value(d,'name'),join_code:value(d,'join_code')||null,
+    void action('admin_upsert_event',{p_event:{name:value(d,'name'),join_code:value(d,'join_code')||null,simple_ballot:d.has('simple_ballot'),
       tags:[...new Set(value(d,'tags').split('\n').map(t=>t.trim()).filter(Boolean))],
       categories:e.categories.map(c=>({...c,label:value(d,c.key),enabled:d.has('enabled-'+c.key)}))}});
   }}>
     <h2>Viðburður</h2>
     <Field name="name" label="Heiti viðburðar" current={e.name} required max={100}/>
     <Field name="join_code" label="Aðgangskóði (valfrjálst)" current={e.join_code} max={80}/>
+    <label className="admin-check"><input type="checkbox" name="simple_ballot" defaultChecked={e.simple_ballot}/>
+      Einfalt atkvæðablað · þátttakendur velja úr opnum bjórum</label>
     <fieldset><legend className="font-bold">Einkunnaflokkar</legend>
       {e.categories.map(c=><div className="admin-inline" key={c.key}>
         <label className="admin-check"><input type="checkbox" name={'enabled-'+c.key} defaultChecked={c.enabled}/> Virkur</label>

@@ -44,12 +44,14 @@ function QuestionCard({question:q,token,stored,update}:{
   </section>;
 }
 
-export function Questions({state,token,beerId,update}:{state:State;token:string;beerId?:string;update(answer:Answer):void}) {
+export function Questions({state,token,beerId,compact,update}:{state:State;token:string;beerId?:string;compact?:boolean;update(answer:Answer):void}) {
   const questions=state.questions.filter(q=>q.beer_id===(beerId??null));
   if(!questions.length)return null;
+  const cards=questions.map(q=><QuestionCard key={q.id} question={q} token={token}
+    stored={state.answers.find(answer=>answer.question_id===q.id)} update={update}/>);
+  if(compact)return <>{cards}</>;
   return <section className="panel">
     <h2>{beerId?'Spurningar um bjórinn':'Almennar spurningar'}</h2>
-    {questions.map(q=><QuestionCard key={q.id} question={q} token={token}
-      stored={state.answers.find(answer=>answer.question_id===q.id)} update={update}/>)}
+    {cards}
   </section>;
 }

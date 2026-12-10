@@ -21,7 +21,7 @@ export type Category = { key: string; label: string; emoji: string; enabled: boo
 export type Beer = { id: string; position: number; name: string; brewery: string | null; style: string | null; abv: number | null; image_url: string | null; voting_open: boolean };
 export type Rating = { beer_id: string; scores: Record<string, number>; tags: string[]; comment: string | null };
 export type State = {
-  event: { id: string; name: string; phase: Phase; active_beer_id: string | null; categories: Category[]; tags: string[] };
+  event: { id: string; name: string; phase: Phase; active_beer_id: string | null; categories: Category[]; tags: string[]; simple_ballot?: boolean };
   participant: { id: string; name: string; avatar: string };
   participant_count: number;
   general_questions_open?: boolean;

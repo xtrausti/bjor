@@ -12,7 +12,7 @@ export type DisplayMode = 'welcome' | 'voting_status' | 'beer_result' | 'leaderb
   'leaderboard_people' | 'question_result' | 'message' | 'blank';
 export type AdminState = {
   event: {id:string;name:string;join_code:string|null;phase:Phase;active_beer_id:string|null;
-    categories:Category[];tags:string[];general_questions_open:boolean};
+    categories:Category[];tags:string[];general_questions_open:boolean;simple_ballot?:boolean};
   beers:AdminBeer[]; questions:AdminQuestion[]; participants:Person[]; ratings:AdminRating[]; answers:Answer[];
   display: {mode:DisplayMode;payload:{step?:number;text?:string}};
 };
