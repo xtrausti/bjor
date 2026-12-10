@@ -21,6 +21,7 @@ Notaðu Node.js 22.12 eða nýrra. Keyrðu `npm ci`, afritaðu `.env.example` í
    5. `phase-c.sql`
    6. `photo-ballots.sql`
    7. `tasting-results.sql`
+   8. `late-registration.sql`
 3. Ef þú ert að uppfæra núverandi leik úr áfanga B með opnu stjórnborði skaltu eingöngu keyra `phase-c.sql` og gera það áður en vefurinn er birtur. Það skref varðveitir núverandi gögn.
 4. Sæktu **Project URL** úr **Connect** í Supabase og opinbera **`anon`**-lykilinn úr **Settings → API Keys**. Sjónvarpsskjárinn notar legacy `anon`-lykilinn. [Leiðbeiningar Supabase um API-lykla](https://supabase.com/docs/guides/getting-started/api-keys).
 5. Opnaðu **Settings → Secrets and variables → Actions → Variables** í GitHub. Bættu við eftirfarandi breytum.
@@ -39,6 +40,8 @@ Stjórnborðið er opinbert og opnast án lykilorðs. Allir geta skoðað, flutt
 4. Lokaðu bjórnum og birtu niðurstöðu. Prófaðu líka almenna spurningalotu, titil, bjólaröðun neðan frá og persónuleg stig í fasanum **Niðurstöður**.
 
 Til að nota myndaval skaltu haka við **Einfalt atkvæðablað** undir **Viðburður**, velja einkunnaflokka og bæta HTTPS-myndaslóð við hvern bjór. Bættu verðspurningu við með orðalaginu **Hvað kostar hann?**, skráðu fjögur verð í krónum og merktu það rétta. **Smakk** opnar alla bjóra samtímis. **Niðurstöður** lokar atkvæðagreiðslunni og sýnir niðurstöður allra á sjónvarpinu. Skjárinn sýnir hversu langt meðalgisk hópsins var yfir eða undir réttu verði.
+
+Skráning er opin í **Móttöku** og **Smakki**. Þau sem mæta seint geta skannað QR-kóðann og farið beint í atkvæðagreiðsluna. Skráning lokast þegar **Niðurstöður** eru valdar.
 
 Ef gamli sjónvarpsvafrinn ræður ekki við HTTPS eða JavaScript skaltu tengja fartölvu eða Chromecast og opna eða varpa `tv.html`. `tv.html?snow=0` slekkur á snjó og konfetti.
 
