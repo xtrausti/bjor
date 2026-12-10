@@ -1,0 +1,31 @@
+{
+  "name": "jolabjorsmakk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "node scripts/make-config.mjs && node scripts/make-qr.mjs && vite",
+    "build": "node scripts/make-config.mjs && node scripts/make-qr.mjs && tsc --noEmit && vite build",
+    "test": "vitest run",
+    "check:tv": "node scripts/check-tv.mjs",
+    "test:sql": "node scripts/check-sql.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.89.0",
+    "preact": "^10.28.0",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.15",
+    "@types/node": "^22.0.0",
+    "acorn": "^8.15.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.0.0"
+  }
+}
