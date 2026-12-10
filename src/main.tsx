@@ -61,8 +61,8 @@ function Join({ onJoin }: { onJoin(guest: Guest): void }) {
     {!configured ? <p className="banner">Tenging við gagnagrunn hefur ekki verið sett upp.</p> :
       loadError ? <p role="status" className="banner">{loadError}</p> :
       !lobby ? <p role="status" className="banner">Sæki upplýsingar um smakkið…</p> :
-      lobby.phase !== 'lobby' ? <p className="banner">Skráning er lokuð. Smakkið er hafið.</p> : null}
-    {lobby && lobby.phase === 'lobby' && <form className="panel space-y-5" onSubmit={(event: TargetedEvent<HTMLFormElement>) => {
+      lobby.phase === 'results' ? <p className="banner">Skráning er lokuð. Niðurstöður hafa verið birtar.</p> : null}
+    {lobby && lobby.phase !== 'results' && <form className="panel space-y-5" onSubmit={(event: TargetedEvent<HTMLFormElement>) => {
       event.preventDefault();
       void join(false);
     }}>
