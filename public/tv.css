@@ -87,6 +87,25 @@ ul, ol { list-style: none; padding: 0; }
   html:not(.tv-preview) .beer-heading { display:block; }
   html:not(.tv-preview) .beer-heading .beer-photo { width:142px; margin:0 auto; }
 }
+.result-fit { position:relative; margin:0 auto; overflow:hidden; }
+.result-wall { position:absolute; top:0; left:0; display:-webkit-flex; display:flex;
+  -webkit-flex-wrap:wrap; flex-wrap:wrap; -webkit-justify-content:center; justify-content:center;
+  -webkit-transform-origin:0 0; transform-origin:0 0; text-align:left; }
+.mode-tasting_results .result-wall .result-card { -webkit-flex:0 0 278px; flex:0 0 278px;
+  width:278px; margin:0 5px 8px; padding:8px 11px; border-radius:10px; }
+.result-card-heading { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; min-height:44px; }
+.result-wall .result-card-heading .beer-photo { -webkit-flex:0 0 43px; flex:0 0 43px; height:43px;
+  padding:3px; margin-right:9px; border-radius:5px; }
+.result-wall .beer-placeholder { font-size:24px; }
+.mode-tasting_results .result-wall h2 { min-width:0; min-height:0; margin:0; font-size:19px; }
+.mode-tasting_results .result-wall .result-badges { min-height:18px; margin:3px 0 1px; line-height:1; }
+.result-wall .result-badge { padding:2px 5px; margin:0 3px 0 0; font-size:12px; line-height:1.15; }
+.mode-tasting_results .result-wall .result-metrics { font-size:16px; }
+.result-wall .result-metric { padding:2px 0; }
+.mode-tasting_results .result-wall .result-stars { font-size:17px; }
+.result-wall .result-star-number { min-width:2.2em; }
+.result-wall .result-metric.price-start { margin-top:2px; }
+.result-wall .result-note { margin-top:4px; font-size:15px; }
 .description { max-width: 950px; margin-left: auto; margin-right: auto; }
 .progress { height: 26px; max-width: 880px; margin: 8px auto; background: #345743; border-radius: 12px; overflow: hidden; }
 .progress div { height: 100%; background: #f3d48a; }

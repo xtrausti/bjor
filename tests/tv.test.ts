@@ -9,6 +9,8 @@ class Element {
   src = '';
   alt = '';
   className = '';
+  offsetHeight = 0;
+  offsetTop = 120;
   constructor(readonly tag:string) {}
   appendChild(child:Element|string) { this.children.push(child); }
   removeChild(child:Element|string) { this.children=this.children.filter(current=>current!==child); }
@@ -33,6 +35,7 @@ function tv() {
   let request:{end(status:number,body:object):void}|undefined;
   let path='';
   let method='';
+  let resize = () => {};
   class FakeXHR {
     readyState=0;
     status=0;
@@ -44,15 +47,17 @@ function tv() {
     send(){}
     end(status:number,body:object){this.status=status;this.readyState=4;this.responseText=JSON.stringify(body);this.onreadystatechange?.();}
   }
-  const document={getElementById:(id:keyof typeof elements)=>elements[id],
+  const viewport = {clientWidth:1280,clientHeight:720};
+  const document={getElementById:(id:keyof typeof elements)=>elements[id], documentElement:viewport,
     createElement:(tag:string)=>new Element(tag),createTextNode:(value:string)=>value};
   const url='https://xtrausti.github.io/bjor/';
   runInNewContext(readFileSync(new URL('../public/tv.js',import.meta.url),'utf8'),{
     document, XMLHttpRequest:FakeXHR, location:{search:'?snow=0',reload(){}},
     window:{ APP_CONFIG:{supabaseUrl:'https://project.supabase.co',supabaseAnonKey:'demo-public-key',publicBaseUrl:url},
-      setTimeout(run:()=>void,delay:number){timers.push({run,delay});return timers.length;},clearTimeout(){} },
+      setTimeout(run:()=>void,delay:number){timers.push({run,delay});return timers.length;},clearTimeout(){},
+      addEventListener(event:string,callback:()=>void){if(event==='resize')resize=callback;} },
   });
-  return {elements,headers,timers,url,request:()=>request!,path,method};
+  return {elements,headers,timers,url,request:()=>request!,path,method,viewport,resize:()=>resize()};
 }
 
 describe('ES5 television screen',()=>{
@@ -107,5 +112,21 @@ describe('ES5 television screen',()=>{
     expect(fills(rows[0])).toEqual(['100%','100%','100%','0%','0%']);
     expect(fills(rows[1])).toEqual(['100%','100%','100%','31%','0%']);
     expect(rows[0].text).toContain('3,0');
+  });
+  it('renders all eleven result cards at once and refits them after a resize',()=>{
+    const {elements,request,timers,viewport,resize}=tv();
+    const beers=Array.from({length:11},(_,i)=>({name:'Bjór '+(i+1),stars:[],has_price_question:false}));
+    request().end(200,{mode:'tasting_results',version:'v4',data:{beers}});
+    const holder=elements.tv.children[1] as Element;
+    const wall=holder.children[0] as Element;
+    expect(wall.children).toHaveLength(11);
+    expect(wall.text).toContain('Bjór 11');
+    expect(timers.some(timer=>timer.delay===12000)).toBe(false);
+    const originalHeight=Number.parseInt(holder.style.height,10);
+    viewport.clientHeight=540;
+    resize();
+    expect(Number.parseInt(holder.style.height,10)).toBeLessThan(originalHeight);
+    expect(Number.parseInt(holder.style.height,10)).toBeLessThanOrEqual(540-holder.offsetTop);
+    expect(wall.children).toHaveLength(11);
   });
 });

@@ -10,6 +10,7 @@
   var failures = 0;
   var reloadScheduled = false;
   var drawTimers = [];
+  var fitTastingResults = null;
   var avatars = { stekkjarstaur:'🐑', giljagaur:'🥛', stufur:'🧤', thvorusleikir:'🥄', pottasleikir:'🍲',
     askasleikir:'🥣', hurdaskellir:'🚪', skyrgamur:'🥣', bjugnakraekir:'🍴', gluggagaegir:'🪟',
     gattathefur:'👃', ketkrokur:'🪝', kertasnikir:'🕯️' };
@@ -40,6 +41,11 @@
     screen.style.height = '720px';
     screen.style.webkitTransform = transform;
     screen.style.transform = transform;
+  }
+
+  function resizeScreen() {
+    scalePreview();
+    if (fitTastingResults) fitTastingResults();
   }
 
   function qr(parent) {
@@ -146,10 +152,11 @@
     return categories;
   }
 
-  function resultCard(parent, beerResult, categories) {
+  function resultCard(parent, beerResult, categories, compact) {
     var card = node(parent, 'article', null, 'result-card');
-    beerPhoto(card, beerResult);
-    node(card, 'h2', beerResult.name);
+    var heading = compact ? node(card, 'header', null, 'result-card-heading') : card;
+    beerPhoto(heading, beerResult);
+    node(heading, 'h2', beerResult.name);
     var stars = beerResult.stars || [];
     var deviation = beerResult.deviation;
     var i, j, category, badges;
@@ -185,22 +192,39 @@
     var beers = data.beers || [];
     if (!beers.length) { node(screen, 'p', 'Engir bjórar skráðir.'); return; }
     var categories = bestCategories(beers);
-    var spread = node(screen, 'div', null, 'result-spread');
-    var counter = node(screen, 'p', null, 'result-note');
-    var page = 0;
-    var pages = Math.ceil(beers.length / 3);
-    function show() {
-      var i;
-      clear(spread);
-      clear(counter);
-      for (i = page * 3; i < Math.min(beers.length, (page + 1) * 3); i++) resultCard(spread, beers[i], categories);
-      if (pages > 1) {
-        counter.appendChild(document.createTextNode('Síða ' + (page + 1) + ' af ' + pages));
-        page = (page + 1) % pages;
-        later(show, 12000);
+    var compact = beers.length > 3;
+    var holder = compact ? node(screen, 'div', null, 'result-fit') : screen;
+    var spread = node(holder, 'div', null, compact ? 'result-wall' : 'result-spread');
+    var i;
+    for (i = 0; i < beers.length; i++) resultCard(spread, beers[i], categories, compact);
+    if (!compact) return;
+
+    fitTastingResults = function () {
+      var viewport = document.documentElement;
+      var width = preview ? 1280 : viewport.clientWidth;
+      var height = preview ? 720 : viewport.clientHeight;
+      var availableWidth = Math.max(1, width - (width <= 680 ? 32 : 88));
+      var availableHeight = Math.max(1, height - holder.offsetTop - 36);
+      var cardWidth = 288;
+      var cardHeight = 184;
+      var columns = 1, best = 0, candidate, factor, spreadWidth, spreadHeight;
+      for (candidate = 1; candidate <= beers.length; candidate++) {
+        factor = Math.min(availableWidth / (candidate * cardWidth),
+          availableHeight / (Math.ceil(beers.length / candidate) * cardHeight));
+        if (factor > best) {
+          columns = candidate;
+          best = factor;
+        }
       }
-    }
-    show();
+      spreadWidth = columns * cardWidth;
+      spread.style.width = spreadWidth + 'px';
+      spreadHeight = spread.offsetHeight || Math.ceil(beers.length / columns) * cardHeight;
+      factor = Math.min(1.25, availableWidth / spreadWidth, availableHeight / spreadHeight);
+      holder.style.width = Math.ceil(spreadWidth * factor) + 'px';
+      holder.style.height = Math.ceil(spreadHeight * factor) + 'px';
+      spread.style.webkitTransform = 'scale(' + factor + ')';
+      spread.style.transform = spread.style.webkitTransform;
+    };
   }
 
   function ranking(data, title) {
@@ -232,6 +256,7 @@
     var data = result.data || {};
     var list, count, i, max, item, bar, ratingList;
     while (drawTimers.length) window.clearTimeout(drawTimers.pop());
+    fitTastingResults = null;
     clear(screen);
     screen.className = 'stage mode-' + result.mode;
     if (result.mode === 'welcome') {
@@ -298,7 +323,7 @@
       var flame = node(screen, 'p', '🕯️', 'award-icon');
       flame.setAttribute('aria-hidden', 'true');
     }
-    scalePreview();
+    resizeScreen();
   }
 
   function failed() {
@@ -349,7 +374,7 @@
     } catch (error) { finish(false); }
   }
 
-  if (window.addEventListener) window.addEventListener('resize', scalePreview, false);
+  if (window.addEventListener) window.addEventListener('resize', resizeScreen, false);
   if (preview) document.documentElement.className = 'tv-preview';
   if (!snow && ambientSnow) ambientSnow.style.display = 'none';
   if (config.publicBaseUrl) document.getElementById('join-url').appendChild(document.createTextNode(config.publicBaseUrl));
