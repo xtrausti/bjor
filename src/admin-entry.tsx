@@ -6,12 +6,13 @@ import { awardPayloads, autoAnswers, beerBoard, beerPayload, numberText, peopleB
 import type { AdminState, DisplayMode } from './lib/display';
 import { beerResults } from './lib/scoring';
 import { BeerForm, Empty, EventForm, QuestionForm } from './admin/forms';
+import { DataPanel } from './admin/data';
 import './styles.css';
 import './admin/admin.css';
 
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Eitthvað fór úrskeiðis.';
 const phases=[['lobby','Móttaka'],['tasting','Smakk'],['results','Niðurstöður']] as const;
-const panes=['Í beinni','Viðburður','Bjórar','Spurningar','Þátttakendur'];
+const panes=['Í beinni','Viðburður','Bjórar','Spurningar','Þátttakendur','Gögn'];
 const call=<T=void,>(name:string,args:Record<string,unknown>={})=>rpc<T>(name,{...args,p_session:null});
 
 function Dashboard() {
@@ -60,7 +61,7 @@ function Dashboard() {
       return false;
     }finally{revision.current++;lock.current=false;setBusy(false);}
   }
-  const action=(name:string,args:Record<string,unknown>)=>run(()=>call(name,args));
+  const action=(name:string,args:Record<string,unknown>={})=>run(()=>call(name,args));
   const display=(mode:DisplayMode,payload:object={})=>run(()=>call('admin_set_display',{p_mode:mode,p_payload:payload}),'Sjónvarp uppfært ✓');
   async function finalizeAuto(beerId:string){
     const fresh=await call<AdminState>('admin_get_all');
@@ -223,6 +224,7 @@ function Dashboard() {
             </div>
           </form>)}
         </section>}
+        {pane===5&&<DataPanel state={state} action={action}/>}
         </fieldset>
       </div>
       <aside className="admin-preview"><h2>Forskoðun á TV</h2>

@@ -15,5 +15,7 @@
 .admin-row { padding:.75rem 0; border-top:1px solid #667b6a; overflow-wrap:anywhere; }
 .admin-row .admin-inline { margin-top:.55rem; }
 .admin-content fieldset { min-width:0; }
+.admin-dialog { width:min(30rem,calc(100% - 2rem)); max-height:calc(100% - 2rem); margin:auto; padding:1.25rem; border:1px solid #e8b04b; border-radius:1rem; background:#14261c; color:#fbf3e4; }
+.admin-dialog::backdrop { background:rgba(8,18,13,.82); }
 @media(max-width:1050px) { .admin-layout { grid-template-columns: 9rem minmax(0,1fr); } .admin-preview { position:static; grid-column:2; } }
 @media(max-width:650px) { .admin-layout { display:block; } .admin-nav { display:flex; flex-wrap:wrap; } }

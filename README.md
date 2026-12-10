@@ -1,18 +1,33 @@
 # Jólabjórsmakkið
 
-Áfangi A inniheldur þátttakendaskjá, skráningu og einkunnagjöf. Áfangi B bætir við stjórnborði, sjónvarpsstýringu, spurningakeppni og titlum.
+Jólabjórsmakkið er vefleikur fyrir sameiginlegt smakk. Þátttakendur gefa bjórum einkunnir og svara spurningum í símanum. Úr stjórnborðinu er hægt að opna lotur, birta stöðuna á sjónvarpi og flytja niðurstöður út.
+
+- [Þátttakendasíða](https://xtrausti.github.io/bjor/)
+- [Stjórnborð](https://xtrausti.github.io/bjor/admin.html)
+- [Sjónvarpsskjár](https://xtrausti.github.io/bjor/tv.html)
 
 ## Prófa á tölvunni
 
 Notaðu Node.js 22.12 eða nýrra. Keyrðu `npm ci`, afritaðu `.env.example` í `.env.local` og fylltu inn Supabase-slóð og opinbera anon-lykilinn. Keyrðu `npm run dev`. Hægt er að sannreyna smíðina með `npm run build`, `npm test`, `npm run check:tv` og `npm run test:sql`.
 
-## Tengja Supabase og GitHub Pages
+## Setja upp Supabase og GitHub Pages
 
-1. Í nýju Supabase-verkefni skaltu keyra `supabase/schema.sql`, `supabase/functions.sql`, `supabase/phase-b.sql` og `supabase/open-dashboard.sql` í þeirri röð í SQL Editor. Ef áfangi B er þegar uppsettur nægir að keyra `supabase/open-dashboard.sql`.
-2. Í GitHub skaltu fara í **Settings → Secrets and variables → Actions → Variables**. Settu `SUPABASE_URL`, `SUPABASE_ANON_KEY` (opinbera legacy anon-lykilinn fyrir RPC og sjónvarp) og `PUBLIC_BASE_URL=https://xtrausti.github.io/bjor/`.
-3. Veldu **Settings → Pages → Source → GitHub Actions**. Þegar PR hefur verið sameinað í `main` keyrir birting sjálfkrafa.
+1. Veldu **New project** í [Supabase](https://supabase.com/dashboard) og bíddu þar til gagnagrunnurinn er tilbúinn.
+2. Opnaðu **SQL Editor → New query** og keyrðu eina skrá í einu úr möppunni `supabase` í þessari röð.
+   1. `schema.sql`
+   2. `functions.sql`
+   3. `phase-b.sql`
+   4. `open-dashboard.sql`
+   5. `phase-c.sql`
+3. Ef þú ert að uppfæra núverandi leik úr áfanga B með opnu stjórnborði skaltu eingöngu keyra `phase-c.sql` og gera það áður en vefurinn er birtur. Það skref varðveitir núverandi gögn.
+4. Sæktu **Project URL** úr **Connect** í Supabase og opinbera **`anon`**-lykilinn úr **Settings → API Keys**. Sjónvarpsskjárinn notar legacy `anon`-lykilinn. [Leiðbeiningar Supabase um API-lykla](https://supabase.com/docs/guides/getting-started/api-keys).
+5. Opnaðu **Settings → Secrets and variables → Actions → Variables** í GitHub. Bættu við eftirfarandi breytum.
+   - `SUPABASE_URL` er Project URL úr Supabase.
+   - `SUPABASE_ANON_KEY` er opinberi `anon`-lykillinn.
+   - `PUBLIC_BASE_URL` er opinber slóð þátttakendasíðunnar, með `/` í lokin, t.d. `https://xtrausti.github.io/bjor/`. Hún ræður hvert QR-kóðinn vísar.
+6. Veldu **Settings → Pages → Source → GitHub Actions**. Sameining í `main` ræsir smíði, prófanir og birtingu. [Leiðbeiningar GitHub um birtingu](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-Stjórnborðið er opinbert. Allir geta skoðað gögn leiksins og stjórnað viðburðinum.
+Stjórnborðið er opinbert og opnast án lykilorðs. Allir geta skoðað, flutt út og hreinsað gögn leiksins. Hafðu aðeins gögn hér sem mega vera opinber. Geymdu þjónustulykla og lykilorð gagnagrunnsins í lykilorðageymslu.
 
 ## Prófa skráningu og smakk með stjórnborðinu
 
@@ -25,18 +40,19 @@ Ef gamli sjónvarpsvafrinn ræður ekki við HTTPS eða JavaScript skaltu tengja
 
 Sjónvarpsslóðin er opinber. Á móttökuskjá og atkvæðaskjá sjást nöfn þátttakenda. Notaðu gælunöfn ef hópurinn vill halda fullum nöfnum utan skjásins.
 
-## Prófa smakk án stjórnborðs
+## Hreinsun, prufugögn og öryggisafrit
 
-Opnaðu síðuna í síma og skráðu þig. Endurhladdu hana og staðfestu að þú sért enn skráð á biðskjánum. Ef þú vilt æfa einkunnagjöf áður en stjórnborðið kemur má keyra eftirfarandi í SQL Editor í tómu prufuverkefni **eftir að þú hefur skráð þig**:
+Opnaðu flipann **Gögn** í stjórnborðinu.
 
-```sql
-with demo as (
-  insert into public.beers (event_id, position, name, brewery, style, abv, voting_open)
-  select id, 1, 'Prufubjór', 'Prufubrugg', 'Jólaöl', 5.0, true from public.events where is_active
-  returning id, event_id
-)
-update public.events e set phase = 'tasting', active_beer_id = demo.id
-from demo where e.id = demo.event_id;
-```
+- **Uppsetning · JSON** vistar heiti viðburðar, valfrjálsan aðgangskóða, flokka, bjóra og spurningar. Þú getur flutt skrána inn síðar þegar enginn þátttakandi er skráður. Innflutningur kemur í stað uppsetningarinnar sem fyrir er.
+- **Öll gögn · JSON** vistar stöðu leiksins með þátttakendum, einkunnum, svörum og röðun. **CSV**-hnapparnir vista einkunnir, svör og þátttakendur í sér skrám. Aðgangsauðkenni þátttakenda fylgja aldrei útflutningi.
+- **Sækja dæmi um uppsetningu** gefur þér tilbúna bjóra og dæmi um spurningar. Flyttu skrána inn og veldu **Búa til 15 prufuþátttakendur með slembieinkunnum**. Prófaðu atkvæðaskjá, spurningar og titla. **Fjarlægja prufugögn** eyðir prufuþátttakendum og þeirra einkunnum og svörum.
+- **Hreinsa gögn** býður upp á fjórar aðgerðir. Slá þarf inn `HREINSA` til staðfestingar. Við hreinsun einkunna lokast viðkomandi lotur þar til þær eru opnaðar aftur. **Endurstilla viðburð** heldur bjórum og spurningum, tæmir þátttöku og færir leikinn og sjónvarpið aftur í móttöku.
 
-Gefðu stjörnur, veldu bragðmerki og skrifaðu athugasemd. Athugaðu að „Vistað ✓“ komi upp og að gildin haldist eftir endurhleðslu. Slökktu tímabundið á netinu meðan skjárinn er opinn, breyttu einkunninni og tengdu aftur. Prófaðu að loka bjórnum með `update public.beers set voting_open = false where name = 'Prufubjór';`. Eftir næstu athugun eiga reitirnir að lokast.
+## Gátlisti fyrir smakkdaginn
+
+- [ ] Opnaðu Supabase-verkefnið daginn áður og athugaðu hvort það sé virkt. Frí verkefni geta farið í hlé eftir viku með lítilli virkni. [Leiðbeiningar um hlé og endurvirkjun](https://supabase.com/docs/guides/platform/free-project-pausing).
+- [ ] Settu inn bjóra og spurningar og vistaðu **Uppsetning · JSON** sem öryggisafrit.
+- [ ] Búðu til prufugögn, farðu í gegnum flæðið á sjónvarpinu og fjarlægðu þau að prófun lokinni.
+- [ ] Prófaðu `tv.html` á sjónvarpinu fyrirfram og skannaðu QR-kóðann með síma. Prófaðu `tv.html?snow=0` ef skjárinn er þungur í keyrslu. Notaðu fartölvu eða Chromecast ef sjónvarpsvafrinn ræður illa við síðuna.
+- [ ] Raðaðu bjórunum á borðið í sömu röð og í leiknum og hafðu vatn og kex eða brauð við höndina.

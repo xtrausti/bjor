@@ -3,6 +3,7 @@
   var config = window.APP_CONFIG || {};
   var screen = document.getElementById('tv');
   var connection = document.getElementById('connection');
+  var ambientSnow = document.getElementById('snow');
   var preview = /(?:\?|&)preview=1(?:&|$)/.test(location.search);
   var snow = !/(?:\?|&)snow=0(?:&|$)/.test(location.search);
   var version = null;
@@ -233,6 +234,8 @@
   }
 
   if (window.addEventListener) window.addEventListener('resize', scalePreview, false);
+  if (preview) document.documentElement.className = 'tv-preview';
+  if (!snow && ambientSnow) ambientSnow.style.display = 'none';
   if (config.publicBaseUrl) document.getElementById('join-url').appendChild(document.createTextNode(config.publicBaseUrl));
   scalePreview();
   if (config.supabaseUrl && config.supabaseAnonKey) poll();
