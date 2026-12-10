@@ -50,9 +50,7 @@ const ratingSchema = z.object({
 });
 
 const messages: Record<string, string> = {
-  invalid_admin_session: 'Innskráning er útrunnin. Skráðu þig aftur.',
-  invalid_admin_password: 'Lykilorðið er rangt eða hefur ekki verið stillt.',
-  admin_locked: 'Of margar tilraunir. Reyndu aftur eftir tíu mínútur.',
+  invalid_admin_session: 'Gagnagrunnurinn hefur ekki verið uppfærður fyrir opið stjórnborð.',
   invalid_settings: 'Farðu yfir stillingar viðburðarins.',
   invalid_beer: 'Farðu yfir upplýsingar um bjórinn.',
   duplicate_position: 'Bjór með þessu númeri er þegar til.',

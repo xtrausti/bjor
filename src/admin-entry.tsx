@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { configured, rpc, RpcError } from './lib/api';
+import { configured, rpc } from './lib/api';
 import type { Phase } from './lib/api';
 import { awardPayloads, autoAnswers, beerBoard, beerPayload, numberText, peopleBoard, personIcon, questionPayload, ranking, voters } from './lib/display';
 import type { AdminState, DisplayMode } from './lib/display';
@@ -9,44 +9,12 @@ import { BeerForm, Empty, EventForm, QuestionForm } from './admin/forms';
 import './styles.css';
 import './admin/admin.css';
 
-const key='jolabjor-admin:'+import.meta.env.BASE_URL;
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Eitthvað fór úrskeiðis.';
 const phases=[['lobby','Móttaka'],['tasting','Smakk'],['results','Niðurstöður']] as const;
 const panes=['Í beinni','Viðburður','Bjórar','Spurningar','Þátttakendur'];
-type Session={session:string;expires_at:string};
+const call=<T=void,>(name:string,args:Record<string,unknown>={})=>rpc<T>(name,{...args,p_session:null});
 
-function loadSession():Session|undefined {
-  try {
-    const value=JSON.parse(sessionStorage.getItem(key)??'null') as Session|null;
-    if(value && typeof value.session==='string' && Date.parse(value.expires_at)>Date.now()) return value;
-  } catch { /* In-memory access still works. */ }
-}
-
-function Login({signedIn}:{signedIn(session:Session):void}) {
-  const [message,setMessage]=useState('');
-  const [busy,setBusy]=useState(false);
-  return <main className="shell">
-    <p className="text-candle mb-2">🍺 Jólabjórsmakkið</p><h1>Stjórnborð</h1>
-    {!configured ? <p className="banner">Tenging við gagnagrunn hefur ekki verið sett upp.</p> :
-      <form className="panel admin-form" onSubmit={async event=>{
-        event.preventDefault();
-        const d=new FormData(event.currentTarget as HTMLFormElement);
-        setBusy(true);setMessage('');
-        try {
-          const result=await rpc<Session|{error:string}>('admin_login',{p_password:String(d.get('password')??'')});
-          if('error' in result) throw new RpcError(result.error);
-          signedIn(result);
-        }catch(e){setMessage(errorText(e));}finally{setBusy(false);}
-      }}>
-        <label className="admin-field">Lykilorð stjórnanda<input className="field" name="password" type="password"
-          autocomplete="current-password" minLength={8} required/></label>
-        {message&&<p role="alert" className="banner">{message}</p>}
-        <button className="button" disabled={busy}>{busy?'Skrái inn…':'Skrá inn'}</button>
-      </form>}
-  </main>;
-}
-
-function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
+function Dashboard() {
   const [state,setState]=useState<AdminState>();
   const [error,setError]=useState('');
   const [status,setStatus]=useState('');
@@ -61,7 +29,6 @@ function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
   const [commentBeer,setCommentBeer]=useState('');
   const lock=useRef(false);
   const revision=useRef(0);
-  const call=<T=void,>(name:string,args:Record<string,unknown>={})=>rpc<T>(name,{p_session:session.session,...args});
 
   useEffect(()=>{
     let active=true;
@@ -72,14 +39,13 @@ function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
         const next=await call<AdminState>('admin_get_all');
         if(active&&!lock.current&&before===revision.current) setState(next);
       }catch(e){
-        if(active&&e instanceof RpcError&&e.code==='invalid_admin_session'){signedOut();return;}
         if(active&&!lock.current)setError(errorText(e));
       }
       if(active)timer=setTimeout(poll,2000);
     }
     void poll();
     return()=>{active=false;clearTimeout(timer);};
-  },[session.session]);
+  },[]);
 
   async function run(task:()=>Promise<unknown>,feedback='Vistað ✓'){
     if(lock.current)return false;
@@ -90,8 +56,7 @@ function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
       setStatus(feedback);
       return true;
     }catch(e){
-      if(e instanceof RpcError&&e.code==='invalid_admin_session')signedOut();
-      else setError(errorText(e));
+      setError(errorText(e));
       return false;
     }finally{revision.current++;lock.current=false;setBusy(false);}
   }
@@ -111,8 +76,7 @@ function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
     });
   }
 
-  if(!state)return <main className="shell"><h1>Stjórnborð</h1><p className="banner">{error||'Sæki stöðuna…'}</p>
-    <button className="button secondary" onClick={signedOut}>Til baka</button></main>;
+  if(!state)return <main className="shell"><h1>Stjórnborð</h1><p className="banner">{error||'Sæki stöðuna…'}</p></main>;
   const active=state.beers.find(b=>b.id===state.event.active_beer_id);
   const resultBeer=state.beers.find(b=>b.id===beerResult)??active??state.beers[0];
   const showableQuestions=state.questions.filter(q=>!q.is_open||state.event.phase==='results');
@@ -131,8 +95,7 @@ function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
     void action('admin_reorder_beers',{p_beer_ids:ids});
   }
   return <main className="admin-shell">
-    <header className="admin-header"><div><p className="text-candle">🍺 Jólabjórsmakkið</p><h1>{state.event.name}</h1></div>
-      <button className="button secondary" onClick={async()=>{try{await call('admin_logout');}finally{signedOut();}}}>Skrá út</button></header>
+    <header className="admin-header"><div><p className="text-candle">🍺 Jólabjórsmakkið</p><h1>{state.event.name}</h1></div></header>
     <div className="admin-layout">
       <nav className="admin-nav" aria-label="Stjórnborð">
         {panes.map((label,i)=><button key={label} className="option" aria-pressed={pane===i} onClick={()=>setPane(i)}>{label}</button>)}
@@ -271,12 +234,10 @@ function Dashboard({session,signedOut}:{session:Session;signedOut():void}) {
 }
 
 function App(){
-  const [session,setSession]=useState(loadSession);
-  function save(value?:Session){
-    try{if(value)sessionStorage.setItem(key,JSON.stringify(value));else sessionStorage.removeItem(key);}catch{}
-    setSession(value);
-  }
-  return session?<Dashboard session={session} signedOut={()=>save()}/>:<Login signedIn={save}/>;
+  if(configured)return <Dashboard/>;
+  return <main className="shell"><h1>Stjórnborð</h1>
+    <p className="banner">Tenging við gagnagrunn hefur ekki verið sett upp.</p>
+  </main>;
 }
 
 render(<App/>,document.getElementById('app')!);
