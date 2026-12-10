@@ -3,8 +3,9 @@ import { parse } from 'acorn';
 
 const html = readFileSync('public/tv.html', 'utf8');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-if (scripts.length !== 2 || !['config.js', 'tv.js'].every((file, i) =>
-  (scripts[i][1].match(/\bsrc="([^"]+)"/)?.[1] === './' + file) && !scripts[i][2].trim() && !/\btype=/.test(scripts[i][1]))) {
+const expected = [/^\.\/config\.js$/, /^\.\/tv\.js(?:\?v=[\w-]+)?$/];
+if (scripts.length !== 2 || !expected.every((file, i) =>
+  file.test(scripts[i][1].match(/\bsrc="([^"]+)"/)?.[1] ?? '') && !scripts[i][2].trim() && !/\btype=/.test(scripts[i][1]))) {
   throw new Error('Sjónvarpssíðan verður að hlaða tveimur venjulegum, staðbundnum ES5-skrám.');
 }
 const source = readFileSync('public/tv.js', 'utf8');

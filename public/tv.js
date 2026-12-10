@@ -106,21 +106,68 @@
   function resultMetric(parent, label, value, className) {
     var row = node(parent, 'div', null, 'result-metric' + (className ? ' ' + className : ''));
     node(row, 'dt', label);
-    node(row, 'dd', value);
+    return node(row, 'dd', value);
   }
 
-  function resultCard(parent, beerResult) {
+  function starValue(average) {
+    return typeof average === 'number' && isFinite(average) && average >= 1 && average <= 5 ? average : null;
+  }
+
+  function resultStars(parent, rating) {
+    var average = starValue(rating.average);
+    var cell = resultMetric(parent, rating.label, null, 'result-star-metric');
+    var track = node(cell, 'span', null, 'result-stars');
+    track.setAttribute('aria-hidden', 'true');
+    var i, star, fill;
+    for (i = 0; i < 5; i++) {
+      star = node(track, 'span', '★', 'result-star');
+      fill = node(star, 'span', '★', 'result-star-fill');
+      fill.style.width = Math.min(100, Math.max(0, Math.round(((average || 0) - i) * 1000) / 10)) + '%';
+    }
+    node(cell, 'span', average == null ? '—' : average.toFixed(1).replace('.', ','), 'result-star-number');
+  }
+
+  function bestCategories(beers) {
+    var labels = ['Umbúðir', 'Bragð'];
+    var names = ['Bestu umbúðir', 'Besta bragðið'];
+    var categories = [];
+    var i, j, k, stars, score, best;
+    for (i = 0; i < labels.length; i++) {
+      best = null;
+      for (j = 0; j < beers.length; j++) {
+        stars = beers[j].stars || [];
+        for (k = 0; k < stars.length; k++) {
+          score = starValue(stars[k].average);
+          if (stars[k].label === labels[i] && score !== null && (best === null || score > best)) best = score;
+        }
+      }
+      if (best !== null) categories.push({ label: labels[i], name: names[i], score: best });
+    }
+    return categories;
+  }
+
+  function resultCard(parent, beerResult, categories) {
     var card = node(parent, 'article', null, 'result-card');
     beerPhoto(card, beerResult);
     node(card, 'h2', beerResult.name);
-    var stats = node(card, 'dl', null, 'result-metrics');
     var stars = beerResult.stars || [];
     var deviation = beerResult.deviation;
-    var i, star;
-    for (i = 0; i < stars.length; i++) {
-      star = stars[i];
-      resultMetric(stats, star.label, star.average == null ? '—' : '★ ' + displayNumber(star.average) + ' / 5');
+    var i, j, category, badges;
+    if (categories.length) {
+      badges = node(card, 'div', null, 'result-badges');
+      for (i = 0; i < categories.length; i++) {
+        category = categories[i];
+        for (j = 0; j < stars.length; j++) {
+          if (stars[j].label === category.label && starValue(stars[j].average) === category.score) {
+            card.className = 'result-card result-card-winner';
+            node(badges, 'span', category.name, 'result-badge' + (category.label === 'Bragð' ? ' flavor-badge' : ''));
+            break;
+          }
+        }
+      }
     }
+    var stats = node(card, 'dl', null, 'result-metrics');
+    for (i = 0; i < stars.length; i++) resultStars(stats, stars[i]);
     if (!beerResult.has_price_question) {
       if (beerResult.correct_price != null) resultMetric(stats, 'Rétt verð', displayNumber(beerResult.correct_price) + ' kr.', 'price-correct');
       node(card, 'p', 'Engin verðspurning', 'result-note');
@@ -137,6 +184,7 @@
     node(screen, 'h1', 'Niðurstöður bjórsmakksins');
     var beers = data.beers || [];
     if (!beers.length) { node(screen, 'p', 'Engir bjórar skráðir.'); return; }
+    var categories = bestCategories(beers);
     var spread = node(screen, 'div', null, 'result-spread');
     var counter = node(screen, 'p', null, 'result-note');
     var page = 0;
@@ -145,7 +193,7 @@
       var i;
       clear(spread);
       clear(counter);
-      for (i = page * 3; i < Math.min(beers.length, (page + 1) * 3); i++) resultCard(spread, beers[i]);
+      for (i = page * 3; i < Math.min(beers.length, (page + 1) * 3); i++) resultCard(spread, beers[i], categories);
       if (pages > 1) {
         counter.appendChild(document.createTextNode('Síða ' + (page + 1) + ' af ' + pages));
         page = (page + 1) % pages;

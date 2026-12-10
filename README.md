@@ -22,6 +22,7 @@ Notaðu Node.js 22.12 eða nýrra. Keyrðu `npm ci`, afritaðu `.env.example` í
    6. `photo-ballots.sql`
    7. `tasting-results.sql`
    8. `late-registration.sql`
+   9. `tv-star-winners.sql`
 3. Ef þú ert að uppfæra núverandi leik úr áfanga B með opnu stjórnborði skaltu eingöngu keyra `phase-c.sql` og gera það áður en vefurinn er birtur. Það skref varðveitir núverandi gögn.
 4. Sæktu **Project URL** úr **Connect** í Supabase og opinbera **`anon`**-lykilinn úr **Settings → API Keys**. Sjónvarpsskjárinn notar legacy `anon`-lykilinn. [Leiðbeiningar Supabase um API-lykla](https://supabase.com/docs/guides/getting-started/api-keys).
 5. Opnaðu **Settings → Secrets and variables → Actions → Variables** í GitHub. Bættu við eftirfarandi breytum.
