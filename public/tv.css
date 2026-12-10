@@ -39,8 +39,42 @@ ul, ol { list-style: none; padding: 0; }
 .people li, .rating-list li { display: inline-block; padding: 4px 9px; margin: 3px; border-radius: 8px; background: #294836; }
 .done, .code { color: #f3d48a; font-weight: bold; }
 .muted { color: #c6d5c9; }
-.beer-image { position: absolute; top: 28px; right: 30px; width: auto; max-width: 145px; max-height: 140px; }
-.mode-beer_result h1, .mode-voting_status h1 { padding: 0 135px; }
+.beer-heading { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; margin-bottom:20px; }
+.beer-heading-text { min-width:0; max-width:920px; }
+.beer-photo { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center;
+  -webkit-justify-content:center; justify-content:center; height:160px; border-radius:12px; background:#fbf3e4; color:#14261c; }
+.beer-photo img { display:block; width:auto; height:auto; max-width:100%; max-height:100%; }
+.beer-heading .beer-photo { -webkit-flex:0 0 142px; flex:0 0 142px; height:145px; margin-left:26px; padding:8px; }
+.beer-placeholder { font-size:56px; }
+.mode-tasting_results h1 { margin-bottom:24px; }
+.result-spread { display:-webkit-flex; display:flex; -webkit-justify-content:center; justify-content:center;
+  max-width:1500px; margin:0 auto; text-align:left; }
+.result-card { -webkit-flex:1 1 0; flex:1 1 0; min-width:0; max-width:490px; margin:0 8px; padding:14px;
+  border:1px solid #a88751; border-radius:16px; background:#14261c; }
+.result-card .beer-photo { padding:8px; }
+.result-card h2 { min-height:2.3em; margin:12px 0 9px; color:#f3d48a; font-size:30px; line-height:1.15; }
+.result-metrics { margin:0; font-size:24px; }
+.result-metric { display:-webkit-flex; display:flex; -webkit-justify-content:space-between; justify-content:space-between;
+  -webkit-align-items:baseline; align-items:baseline; padding:6px 0; border-bottom:1px solid #3f5849; }
+.result-metric dt { min-width:0; padding-right:10px; color:#d4dbc9; }
+.result-metric dd { margin:0; color:#fbf3e4; font-weight:bold; text-align:right; }
+.result-metric.price-start { margin-top:6px; }
+.result-metric.price-correct dd { color:#f3d48a; }
+.result-note { margin:14px 0 0; color:#d4dbc9; font-size:22px; }
+.result-note:empty { display:none; }
+@media (max-width:920px) {
+  html:not(.tv-preview) .result-card { padding:10px; margin:0 4px; }
+  html:not(.tv-preview) .result-metrics { font-size:20px; }
+}
+@media (max-width:680px) {
+  html:not(.tv-preview) .mode-tasting_results { padding-right:16px; padding-left:16px; }
+  html:not(.tv-preview) .mode-tasting_results h1 { font-size:36px; }
+  html:not(.tv-preview) .result-spread { display:block; }
+  html:not(.tv-preview) .result-card { margin:0 auto 12px; }
+  html:not(.tv-preview) .result-card h2 { min-height:0; }
+  html:not(.tv-preview) .beer-heading { display:block; }
+  html:not(.tv-preview) .beer-heading .beer-photo { width:142px; margin:0 auto; }
+}
 .description { max-width: 950px; margin-left: auto; margin-right: auto; }
 .progress { height: 26px; max-width: 880px; margin: 8px auto; background: #345743; border-radius: 12px; overflow: hidden; }
 .progress div { height: 100%; background: #f3d48a; }
