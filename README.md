@@ -44,6 +44,8 @@ Til að nota myndaval skaltu haka við **Einfalt atkvæðablað** undir **Viðbu
 
 Skráning er opin í **Móttöku** og **Smakki**. Þau sem mæta seint geta skannað QR-kóðann og farið beint í atkvæðagreiðsluna. Skráning lokast þegar **Niðurstöður** eru valdar.
 
+Sjónvarpið sýnir öll niðurstöðuspjöld samtímis og skalar þau eftir skjástærð og fjölda bjóra.
+
 Ef gamli sjónvarpsvafrinn ræður ekki við HTTPS eða JavaScript skaltu tengja fartölvu eða Chromecast og opna eða varpa `tv.html`. `tv.html?snow=0` slekkur á snjó og konfetti.
 
 Sjónvarpsslóðin er opinber. Á móttökuskjá og atkvæðaskjá sjást nöfn þátttakenda. Notaðu gælunöfn ef hópurinn vill halda fullum nöfnum utan skjásins.
