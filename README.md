@@ -8,14 +8,15 @@ Notaðu Node.js 22.12 eða nýrra. Keyrðu `npm ci`, afritaðu `.env.example` í
 
 ## Tengja Supabase og GitHub Pages
 
-1. Fyrir nýtt Supabase-prufuverkefni skaltu keyra `supabase/schema.sql`, `supabase/functions.sql` og loks `supabase/phase-b.sql` í SQL Editor. **Ef áfangi A er þegar uppsettur skaltu eingöngu keyra `supabase/phase-b.sql` einu sinni áður en PR fyrir B er sameinað.** Einkunnir og skráningar úr A haldast. Keyrðu `supabase/tests.sql` eða `supabase/tests-phase-b.sql` eingöngu í tómu prufuverkefni.
-2. Settu admin-lykilorð í SQL Editor með `select public.admin_set_password('...');`. Settu þitt eigið lykilorð í stað punktanna og vistaðu það í lykilorðageymslu.
-3. Í GitHub skaltu fara í **Settings → Secrets and variables → Actions → Variables**. Settu `SUPABASE_URL`, `SUPABASE_ANON_KEY` (opinbera legacy anon-lykilinn fyrir RPC og sjónvarp) og `PUBLIC_BASE_URL=https://xtrausti.github.io/bjor/`.
-4. Veldu **Settings → Pages → Source → GitHub Actions**. Þegar PR hefur verið sameinað í `main` keyrir birting sjálfkrafa.
+1. Í nýju Supabase-verkefni skaltu keyra `supabase/schema.sql`, `supabase/functions.sql`, `supabase/phase-b.sql` og `supabase/open-dashboard.sql` í þeirri röð í SQL Editor. Ef áfangi B er þegar uppsettur nægir að keyra `supabase/open-dashboard.sql`.
+2. Í GitHub skaltu fara í **Settings → Secrets and variables → Actions → Variables**. Settu `SUPABASE_URL`, `SUPABASE_ANON_KEY` (opinbera legacy anon-lykilinn fyrir RPC og sjónvarp) og `PUBLIC_BASE_URL=https://xtrausti.github.io/bjor/`.
+3. Veldu **Settings → Pages → Source → GitHub Actions**. Þegar PR hefur verið sameinað í `main` keyrir birting sjálfkrafa.
+
+Stjórnborðið er opinbert. Allir geta skoðað gögn leiksins og stjórnað viðburðinum.
 
 ## Prófa skráningu og smakk með stjórnborðinu
 
-1. Opnaðu [stjórnborðið](https://xtrausti.github.io/bjor/admin.html) og skráðu þig inn. Bættu við tveimur bjórum undir **Bjórar** og prófaðu að breyta röðinni.
+1. Opnaðu [stjórnborðið](https://xtrausti.github.io/bjor/admin.html). Bættu við tveimur bjórum undir **Bjórar** og prófaðu að breyta röðinni.
 2. Opnaðu [sjónvarpsskjáinn](https://xtrausti.github.io/bjor/tv.html), veldu **Móttaka og QR-kóði** undir **Í beinni** og skannaðu kóðann í síma. Hann á að opna [þátttakendasíðuna](https://xtrausti.github.io/bjor/). Skráðu þig og sjáðu nafnið birtast á sjónvarpinu.
 3. Bættu við fjölvali, tölugiski og já/nei-spurningu. Veldu **Smakk**, veldu bjór og opnaðu einkunnir. Sendu einkunn og svör í símanum. Sýndu atkvæðastöðuna á TV og athugaðu að engin einkunn eða rétt svar birtist þar.
 4. Lokaðu bjórnum og birtu niðurstöðu. Prófaðu líka almenna spurningalotu, titil, bjólaröðun neðan frá og persónuleg stig í fasanum **Niðurstöður**.
