@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "event": {
+    "name": "Jólabjórsmakkið · prufa",
+    "join_code": null,
+    "categories": [
+      { "key": "look", "label": "Útlit", "emoji": "👀", "enabled": true },
+      { "key": "aroma", "label": "Lykt", "emoji": "👃", "enabled": true },
+      { "key": "taste", "label": "Bragð", "emoji": "👅", "enabled": true },
+      { "key": "finish", "label": "Eftirbragð", "emoji": "✨", "enabled": true },
+      { "key": "christmas", "label": "Jólaandi", "emoji": "🎄", "enabled": true },
+      { "key": "overall", "label": "Heildareinkunn", "emoji": "⭐", "enabled": true }
+    ],
+    "tags": ["Karamella", "Kanill", "Súkkulaði", "Appelsína", "Humlar"]
+  },
+  "beers": [
+    { "id": "vetrarol", "position": 1, "name": "Vetraröl", "style": "Rautt öl", "abv": 5.2, "price_isk": 690 },
+    { "id": "jolanott", "position": 2, "name": "Jólanótt", "style": "Stout", "abv": 6.1, "price_isk": 790 }
+  ],
+  "questions": [
+    { "beer_id": "vetrarol", "type": "numeric", "prompt": "Hvað kostar þessi bjór í krónum?", "correct_number": 690, "tolerance_full": 69, "tolerance_half": 173 },
+    { "beer_id": "vetrarol", "type": "multiple_choice", "prompt": "Hvert verður meðaltal hópsins?", "options": ["1–2", "2–3", "3–4", "4–5"], "auto_answer": "group_avg_bucket" },
+    { "beer_id": "jolanott", "type": "boolean", "prompt": "Verður þessi bjór ofar en sá fyrri?", "auto_answer": "beats_previous" },
+    { "beer_id": null, "type": "multiple_choice", "prompt": "Hvað passar best með jólabjór?", "options": ["Hangikjöt", "Laufabrauð", "Smákökur", "Skata"] }
+  ]
+}

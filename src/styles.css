@@ -2,11 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #14261c; color: #fbf3e4; }
-body { margin: 0; min-height: 100vh; background: linear-gradient(170deg,#14261c,#234433); }
+:root { color-scheme: dark; font-family: Nunito, system-ui, sans-serif; background: #14261c; color: #fbf3e4; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% -10%,#355442 0%,transparent 55%),linear-gradient(170deg,#14261c,#1d3a2a); }
+body::before { content: ''; display: block; height: 10px; background-color:#213a2c;
+  background-image: repeating-linear-gradient(45deg, transparent 0 5px, #a88751 5px 7px, transparent 7px 14px),
+    repeating-linear-gradient(-45deg, transparent 0 5px, #b3262e 5px 7px, transparent 7px 14px); }
+body::after { content:''; position:fixed; inset:0; pointer-events:none; opacity:.18;
+  background: radial-gradient(2px 2px at 12% 18%,#fbf3e4 90%,transparent), radial-gradient(2px 2px at 37% 48%,#fbf3e4 90%,transparent),
+    radial-gradient(3px 3px at 64% 28%,#fbf3e4 90%,transparent), radial-gradient(2px 2px at 81% 62%,#fbf3e4 90%,transparent),
+    radial-gradient(2px 2px at 91% 76%,#fbf3e4 90%,transparent); animation:holiday-drift 16s linear infinite; }
+.holiday-lights { height:20px; background:
+  radial-gradient(circle at 14px 8px,#f3d48a 2px,rgba(243,212,138,.22) 4px,transparent 10px),
+  radial-gradient(circle at 44px 12px,#f88175 2px,rgba(248,129,117,.23) 4px,transparent 10px),
+  radial-gradient(circle at 74px 8px,#a4d8bc 2px,rgba(164,216,188,.22) 4px,transparent 10px);
+  background-size:90px 20px; animation:holiday-glow 4s ease-in-out infinite alternate; }
+@keyframes holiday-drift { from { transform:translateY(-18vh); opacity:0; } 25%,75% { opacity:.18; } to { transform:translateY(24vh); opacity:0; } }
+@keyframes holiday-glow { from { opacity:.7; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { body::after { display:none; } .holiday-lights { animation:none; } }
 .shell { @apply mx-auto max-w-xl px-4 py-7 sm:px-6; }
 .panel { @apply my-4 rounded-2xl border border-candle/40 bg-pine p-4 sm:p-6; }
-h1 { font-family: Georgia, serif; @apply text-3xl font-bold leading-tight text-candle; }
+h1 { font-family: 'Playfair Display', Georgia, serif; @apply text-3xl font-bold leading-tight text-candle; }
 h2 { @apply text-xl font-bold; }
 .button { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-transparent bg-cranberry px-4 py-2.5 text-base font-bold text-cream; }
 .button.secondary { @apply border-candle/60 bg-transparent; }
@@ -14,6 +29,7 @@ h2 { @apply text-xl font-bold; }
 .field { @apply block w-full min-w-0 rounded-xl border border-pine/70 bg-cream px-3 py-2.5 text-base text-pine; }
 .option { @apply min-h-11 rounded-xl border border-cream/35 px-3 py-2 text-left text-cream; }
 .option[aria-pressed=true], .option[aria-checked=true] { @apply border-candle bg-candle font-bold text-pine; }
+.option[aria-pressed=true], .star.selected { box-shadow:0 0 .7rem rgba(232,176,75,.28); }
 .option:disabled { @apply opacity-60; }
 .muted { color: #d4dbc9; }
 .banner { @apply my-3 rounded-lg border border-candle/50 bg-pine p-3 text-candle; }

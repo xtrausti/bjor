@@ -27,7 +27,7 @@ class Element {
 }
 
 function tv() {
-  const elements={tv:new Element('main'),connection:new Element('p'),'join-url':new Element('p')};
+  const elements={tv:new Element('main'),connection:new Element('p'),'join-url':new Element('p'),snow:new Element('div')};
   const headers:Record<string,string>={};
   const timers:{run:()=>void;delay:number}[]=[];
   let request:{end(status:number,body:object):void}|undefined;
@@ -61,6 +61,7 @@ describe('ES5 television screen',()=>{
     expect(method).toBe('POST');
     expect(path).toBe('https://project.supabase.co/rest/v1/rpc/tv_get_display');
     expect(headers.Authorization).toBe('Bearer demo-public-key');
+    expect(elements.snow.style.display).toBe('none');
     request().end(200,{mode:'welcome',version:'v1',data:{title:'Jólabjórsmakkið',people:[{name:'Helga',avatar:'stufur'}]}});
     expect(elements.tv.find('img')?.src).toBe('./qr.svg');
     expect(elements.tv.text).toContain(url);

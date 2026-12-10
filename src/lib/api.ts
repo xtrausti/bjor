@@ -51,6 +51,11 @@ const ratingSchema = z.object({
 
 const messages: Record<string, string> = {
   invalid_admin_session: 'Gagnagrunnurinn hefur ekki verið uppfærður fyrir opið stjórnborð.',
+  reset_confirmation: 'Sláðu inn HREINSA til að staðfesta.',
+  invalid_reset: 'Veldu hvað á að hreinsa.',
+  invalid_import: 'Skráin inniheldur ógilda uppsetningu.',
+  import_has_participants: 'Innflutningur er í boði þegar enginn þátttakandi er skráður.',
+  test_event_not_empty: 'Prufugögn eru í boði þegar enginn þátttakandi er skráður.',
   invalid_settings: 'Farðu yfir stillingar viðburðarins.',
   invalid_beer: 'Farðu yfir upplýsingar um bjórinn.',
   duplicate_position: 'Bjór með þessu númeri er þegar til.',
