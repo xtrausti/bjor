@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-const config = window.APP_CONFIG;
+const config = typeof window === 'undefined' ? undefined : window.APP_CONFIG;
 const supabase = config?.supabaseUrl && config.supabaseAnonKey
   ? createClient(config.supabaseUrl, config.supabaseAnonKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -24,6 +24,7 @@ export type State = {
   event: { id: string; name: string; phase: Phase; active_beer_id: string | null; categories: Category[]; tags: string[] };
   participant: { id: string; name: string; avatar: string };
   participant_count: number;
+  general_questions_open?: boolean;
   beers: Beer[];
   ratings: Rating[];
   questions: { id: string; beer_id: string | null; type: 'multiple_choice' | 'numeric' | 'boolean'; prompt: string; options: string[] | null }[];
@@ -49,6 +50,19 @@ const ratingSchema = z.object({
 });
 
 const messages: Record<string, string> = {
+  invalid_admin_session: 'Innskráning er útrunnin. Skráðu þig aftur.',
+  invalid_admin_password: 'Lykilorðið er rangt eða hefur ekki verið stillt.',
+  admin_locked: 'Of margar tilraunir. Reyndu aftur eftir tíu mínútur.',
+  invalid_settings: 'Farðu yfir stillingar viðburðarins.',
+  invalid_beer: 'Farðu yfir upplýsingar um bjórinn.',
+  duplicate_position: 'Bjór með þessu númeri er þegar til.',
+  invalid_question: 'Farðu yfir spurninguna og svarmöguleikana.',
+  question_has_answers: 'Þessi spurning hefur fengið svör. Tegund, bjór og svarmöguleikar eru þá læst.',
+  question_closed: 'Spurningin er lokuð.',
+  question_open: 'Lokaðu spurningunni áður en þú birtir svarið.',
+  invalid_answer: 'Veldu gilt svar.',
+  invalid_display: 'Ekki tókst að útbúa sjónvarpsskjáinn.',
+  results_unavailable: 'Niðurstöður hafa ekki verið opnaðar.',
   event_unavailable: 'Enginn viðburður er í gangi.',
   join_closed: 'Skráning er lokuð.',
   invalid_name: 'Nafnið þarf að vera 2–24 stafir.',
@@ -67,7 +81,7 @@ export class RpcError extends Error {
   constructor(public code: string) { super(messages[code] ?? 'Eitthvað fór úrskeiðis. Reyndu aftur.'); }
 }
 
-async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   if (!supabase) throw new RpcError('offline');
   try {
     const { data, error, status } = await supabase.rpc(name, args).abortSignal(AbortSignal.timeout(10000));
@@ -90,6 +104,15 @@ export const api = {
     return rpc<Guest>('join_event', parsed.data);
   },
   state: (token: string) => rpc<State>('get_state', { p_token: token }),
+  summary: (token: string) => rpc<{points: number; rank: number | null; ratings: Rating[]}>('get_my_summary', {p_token: token}),
+  answer(token: string, id: string, value: number | boolean, type: State['questions'][number]['type']) {
+    const field = type === 'numeric' ? z.number().min(-1e12).max(1e12) :
+      type === 'boolean' ? z.boolean() : z.number().int().min(0).max(3);
+    if (!field.safeParse(value).success) throw new RpcError('invalid_answer');
+    return rpc<void>('save_answer', { p_token: token, p_question_id: id,
+      p_option: type === 'multiple_choice' ? value : null, p_number: type === 'numeric' ? value : null,
+      p_bool: type === 'boolean' ? value : null });
+  },
   save(token: string, rating: Rating) {
     if (!ratingSchema.safeParse(rating).success) throw new RpcError('invalid_rating');
     return rpc<void>('save_rating', {

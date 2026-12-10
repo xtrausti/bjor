@@ -6,3 +6,7 @@
 - **Upplýsingar fyrir skráningu.** `get_lobby()` sýnir heiti og fasa viðburðar og hvort kóða sé krafist. Hann skilar kóðanum aldrei.
 - **Öryggi og læsing.** Leitarstígur RPC notar `pg_catalog, public, extensions, pg_temp` svo `pgcrypto` virki líka í hefðbundinni Supabase-uppsetningu. Misheppnuð admin-innskráning skilar kóða í JSON svo skráning tilraunar sé vistuð. Takmörkunin gildir fyrir allt verkefnið.
 - **Jafntefli.** Titlar geta fengið fleiri en einn sigurvegara. Notum þýðisstaðalfrávik fyrir heildareinkunnir og birtum umdeildistitil aðeins þegar minnst tvær einkunnir liggja fyrir. Persónutitlar krefjast heildareinkunnar fyrir minnst helming bjóranna.
+- **Áfangi B og eldri gögn.** B notar sérstaka SQL-viðbót sem er keyrð einu sinni og varðveitir gögnin úr A. Venjulegar spurningar lokast með bjórnum. Almenn lota notar Smakk-fasann og hefur eigin opna/loka-stýringu.
+- **Rétt svör á TV.** Kafli 6 krefst afhjúpunar og kafli 8.1 bannar afhendingu réttra svara. Túlkunin er að rétt svar birtist aðeins í `question_result` þegar stjórnandi velur lokaða spurningu til birtingar. Þátttakenda-RPC skilar aldrei réttum svörum.
+- **Titlar og röðun.** Afhjúpun bjóralista vistar aðeins sætin sem hafa verið sýnd. Persónuleg stig eru fryst þegar farið er í Niðurstöður. Ferlar C (hreinsun og útflutningur) eru utan þessa áfanga.
+- **Sjónvarp.** QR-kóðinn í móttöku vísar á `PUBLIC_BASE_URL`, þátttakendasíðuna. Við marga þátttakendur skiptir nafnaskýið um síðu á sex sekúndna fresti til að halda læsilegri stærð.
