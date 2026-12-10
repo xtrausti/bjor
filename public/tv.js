@@ -74,19 +74,85 @@
 
   function beer(parent, item) {
     if (!item) { node(parent, 'p', 'Enginn virkur bjór enn ❄️'); return; }
-    node(parent, 'h1', item.position + ' · ' + item.name);
+    var header = node(parent, 'header', null, 'beer-heading');
+    var title = node(header, 'div', null, 'beer-heading-text');
+    node(title, 'h1', item.position + ' · ' + item.name);
     var info = [];
     if (item.brewery) info.push(item.brewery);
     if (item.style) info.push(item.style);
     if (item.abv !== null && item.abv !== undefined) info.push(String(item.abv).replace('.', ',') + '%');
-    if (info.length) node(parent, 'p', info.join(' · '), 'muted');
-    if (item.image_url && /^https:\/\//i.test(item.image_url)) {
-      var image = node(parent, 'img', null, 'beer-image');
-      image.src = item.image_url;
-      image.alt = '';
-      image.setAttribute('referrerpolicy', 'no-referrer');
-    }
+    if (info.length) node(title, 'p', info.join(' · '), 'muted');
+    if (hasPhoto(item)) beerPhoto(header, item);
     if (item.description) node(parent, 'p', item.description, 'description');
+  }
+
+  function hasPhoto(item) { return item.image_url && /^https:\/\//i.test(item.image_url); }
+
+  function beerPhoto(parent, item) {
+    var frame = node(parent, 'div', null, 'beer-photo');
+    if (!hasPhoto(item)) { node(frame, 'span', '🍺', 'beer-placeholder'); return; }
+    var image = node(frame, 'img', null);
+    image.alt = '';
+    image.setAttribute('referrerpolicy', 'no-referrer');
+    image.onerror = function () { clear(frame); node(frame, 'span', '🍺', 'beer-placeholder'); };
+    image.src = item.image_url;
+  }
+
+  function displayNumber(value) {
+    var parts = Number(value).toFixed(1).split('.');
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (parts[1] === '0' ? '' : ',' + parts[1]);
+  }
+
+  function resultMetric(parent, label, value, className) {
+    var row = node(parent, 'div', null, 'result-metric' + (className ? ' ' + className : ''));
+    node(row, 'dt', label);
+    node(row, 'dd', value);
+  }
+
+  function resultCard(parent, beerResult) {
+    var card = node(parent, 'article', null, 'result-card');
+    beerPhoto(card, beerResult);
+    node(card, 'h2', beerResult.name);
+    var stats = node(card, 'dl', null, 'result-metrics');
+    var stars = beerResult.stars || [];
+    var deviation = beerResult.deviation;
+    var i, star;
+    for (i = 0; i < stars.length; i++) {
+      star = stars[i];
+      resultMetric(stats, star.label, star.average == null ? '—' : '★ ' + displayNumber(star.average) + ' / 5');
+    }
+    if (!beerResult.has_price_question) {
+      if (beerResult.correct_price != null) resultMetric(stats, 'Rétt verð', displayNumber(beerResult.correct_price) + ' kr.', 'price-correct');
+      node(card, 'p', 'Engin verðspurning', 'result-note');
+      return;
+    }
+    var count = beerResult.guess_count;
+    var avgLabel = 'Meðalgisk' + (count ? ' (' + count + ')' : '');
+    resultMetric(stats, avgLabel, beerResult.guess_average == null ? 'Engin svör' : displayNumber(beerResult.guess_average) + ' kr.', 'price-start');
+    resultMetric(stats, 'Rétt verð', beerResult.correct_price == null ? '—' : displayNumber(beerResult.correct_price) + ' kr.', 'price-correct');
+    resultMetric(stats, 'Frávik', deviation == null ? '—' : deviation === 0 ? '0%' : displayNumber(Math.abs(deviation)) + '% ' + (deviation > 0 ? 'yfir' : 'undir'));
+  }
+
+  function tastingResults(data) {
+    node(screen, 'h1', 'Niðurstöður bjórsmakksins');
+    var beers = data.beers || [];
+    if (!beers.length) { node(screen, 'p', 'Engir bjórar skráðir.'); return; }
+    var spread = node(screen, 'div', null, 'result-spread');
+    var counter = node(screen, 'p', null, 'result-note');
+    var page = 0;
+    var pages = Math.ceil(beers.length / 3);
+    function show() {
+      var i;
+      clear(spread);
+      clear(counter);
+      for (i = page * 3; i < Math.min(beers.length, (page + 1) * 3); i++) resultCard(spread, beers[i]);
+      if (pages > 1) {
+        counter.appendChild(document.createTextNode('Síða ' + (page + 1) + ' af ' + pages));
+        page = (page + 1) % pages;
+        later(show, 12000);
+      }
+    }
+    show();
   }
 
   function ranking(data, title) {
@@ -153,6 +219,8 @@
       list = data.comments || [];
       for (i = 0; i < Math.min(list.length, 4); i++) node(screen, 'blockquote', '„' + list[i].text + '“'
         + (list[i].name ? ' — ' + list[i].name : ''));
+    } else if (result.mode === 'tasting_results') {
+      tastingResults(data);
     } else if (result.mode === 'leaderboard_beers') {
       ranking(data, 'Röðun bjóranna');
     } else if (result.mode === 'leaderboard_people') {

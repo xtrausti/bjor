@@ -8,7 +8,7 @@ export type AdminQuestion = Question & { beer_id: string | null; prompt: string;
   auto_answer: 'group_avg_bucket' | 'beats_previous' | null; is_open: boolean; position: number };
 export type Person = {id:string;name:string;avatar:string;created_at:string;last_seen_at:string;is_test:boolean};
 export type AdminRating = Rating & {id:string;participant_id:string;show_on_tv:boolean;hide_name_on_tv:boolean};
-export type DisplayMode = 'welcome' | 'voting_status' | 'beer_result' | 'leaderboard_beers' | 'award' |
+export type DisplayMode = 'welcome' | 'voting_status' | 'beer_result' | 'tasting_results' | 'leaderboard_beers' | 'award' |
   'leaderboard_people' | 'question_result' | 'message' | 'blank';
 export type AdminState = {
   event: {id:string;name:string;join_code:string|null;phase:Phase;active_beer_id:string|null;

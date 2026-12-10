@@ -77,4 +77,16 @@ describe('ES5 television screen',()=>{
     expect(elements.connection.attrs).not.toHaveProperty('hidden');
     expect(timers.some(t=>t.delay===30000)).toBe(true);
   });
+  it('renders the price comparison and keeps beers without a price question visible',()=>{
+    const {elements,request}=tv();
+    request().end(200,{mode:'tasting_results',version:'v2',data:{beers:[
+      {name:'Vetraröl',image_url:'https://example.com/beer.jpg',stars:[{label:'Bragð',average:4.2}],
+        has_price_question:true,guess_count:2,guess_average:499,correct_price:599,deviation:-16.7},
+      {name:'Jólanótt',stars:[],has_price_question:false},
+    ]}});
+    expect(elements.tv.find('img')?.src).toBe('https://example.com/beer.jpg');
+    expect(elements.tv.text).toContain('Meðalgisk (2) 499 kr. Rétt verð 599 kr. Frávik 16,7% undir');
+    expect(elements.tv.text).toContain('Bragð ★ 4,2 / 5');
+    expect(elements.tv.text).toMatch(/Jólanótt\s+Engin verðspurning/);
+  });
 });

@@ -71,7 +71,11 @@ function Dashboard() {
     void run(async()=>{
       await call('admin_set_phase',{p_phase:phase});
       if(phase==='results'){
-        const fresh=await call<AdminState>('admin_get_all');
+        let fresh=await call<AdminState>('admin_get_all');
+        if(fresh.event.simple_ballot && fresh.questions.some(q=>q.auto_answer)){
+          for(const beer of fresh.beers)for(const answer of autoAnswers(fresh,beer.id))await call('admin_set_question_answer',answer);
+          fresh=await call<AdminState>('admin_get_all');
+        }
         await call('admin_set_phase',{p_phase:phase,p_summaries:ranking(fresh).map(p=>({id:p.id,points:p.total,rank:p.rank}))});
       }
     });
@@ -144,6 +148,7 @@ function Dashboard() {
             <div className="admin-inline">
               <button className="button secondary" onClick={()=>void display('welcome')}>Móttaka og QR-kóði</button>
               <button className="button secondary" disabled={!active} onClick={()=>void display('voting_status')}>Staða einkunna</button>
+              <button className="button secondary" disabled={state.event.phase!=='results'} onClick={()=>void display('tasting_results')}>Niðurstöður allra bjóra</button>
               <button className="button secondary" onClick={()=>void display('leaderboard_people',peopleBoard(state))}>Stigatafla fólks</button>
               <button className="button secondary" onClick={()=>void display('blank')}>Tómur skjár</button>
             </div>
