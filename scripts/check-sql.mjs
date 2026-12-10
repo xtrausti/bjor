@@ -8,7 +8,7 @@ try {
   const setup = await readFile(new URL('../public/prufuuppsetning.json', import.meta.url), 'utf8');
   await db.query("select set_config('test.phase_c_setup', $1, false)", [setup]);
   for (const file of ['schema.sql', 'functions.sql', 'tests.sql', 'phase-b.sql', 'tests-phase-b.sql',
-    'open-dashboard.sql', 'tests-open-dashboard.sql', 'phase-c.sql', 'tests-phase-c.sql']) {
+    'open-dashboard.sql', 'tests-open-dashboard.sql', 'phase-c.sql', 'tests-phase-c.sql', 'photo-ballots.sql', 'tests-photo-ballots.sql']) {
     try {
       await db.exec(await readFile(new URL('../supabase/' + file, import.meta.url), 'utf8'));
     } catch (error) {

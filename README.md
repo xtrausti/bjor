@@ -19,6 +19,7 @@ Notaðu Node.js 22.12 eða nýrra. Keyrðu `npm ci`, afritaðu `.env.example` í
    3. `phase-b.sql`
    4. `open-dashboard.sql`
    5. `phase-c.sql`
+   6. `photo-ballots.sql`
 3. Ef þú ert að uppfæra núverandi leik úr áfanga B með opnu stjórnborði skaltu eingöngu keyra `phase-c.sql` og gera það áður en vefurinn er birtur. Það skref varðveitir núverandi gögn.
 4. Sæktu **Project URL** úr **Connect** í Supabase og opinbera **`anon`**-lykilinn úr **Settings → API Keys**. Sjónvarpsskjárinn notar legacy `anon`-lykilinn. [Leiðbeiningar Supabase um API-lykla](https://supabase.com/docs/guides/getting-started/api-keys).
 5. Opnaðu **Settings → Secrets and variables → Actions → Variables** í GitHub. Bættu við eftirfarandi breytum.
@@ -35,6 +36,8 @@ Stjórnborðið er opinbert og opnast án lykilorðs. Allir geta skoðað, flutt
 2. Opnaðu [sjónvarpsskjáinn](https://xtrausti.github.io/bjor/tv.html), veldu **Móttaka og QR-kóði** undir **Í beinni** og skannaðu kóðann í síma. Hann á að opna [þátttakendasíðuna](https://xtrausti.github.io/bjor/). Skráðu þig og sjáðu nafnið birtast á sjónvarpinu.
 3. Bættu við fjölvali, tölugiski og já/nei-spurningu. Veldu **Smakk**, veldu bjór og opnaðu einkunnir. Sendu einkunn og svör í símanum. Sýndu atkvæðastöðuna á TV og athugaðu að engin einkunn eða rétt svar birtist þar.
 4. Lokaðu bjórnum og birtu niðurstöðu. Prófaðu líka almenna spurningalotu, titil, bjólaröðun neðan frá og persónuleg stig í fasanum **Niðurstöður**.
+
+Til að nota myndaval skaltu haka við **Einfalt atkvæðablað** undir **Viðburður**, velja einkunnaflokka og bæta HTTPS-myndaslóð við hvern bjór. Bættu verðspurningu við sem fjölvali með fjórum valkostum og merktu þann rétta. Í fasanum **Smakk** geta þátttakendur smellt á mynd af opnum bjór og svarað. Hægt er að hafa marga bjóra opna samtímis.
 
 Ef gamli sjónvarpsvafrinn ræður ekki við HTTPS eða JavaScript skaltu tengja fartölvu eða Chromecast og opna eða varpa `tv.html`. `tv.html?snow=0` slekkur á snjó og konfetti.
 

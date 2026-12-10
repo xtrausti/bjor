@@ -5,7 +5,8 @@ import type { AdminState } from '../lib/display';
 
 const setupFile = z.object({
   version: z.literal(1),
-  event: z.object({ name: z.string(), join_code: z.string().nullable(), categories: z.array(z.unknown()), tags: z.array(z.string()) }),
+  event: z.object({ name: z.string(), join_code: z.string().nullable(), categories: z.array(z.unknown()), tags: z.array(z.string()),
+    simple_ballot: z.boolean().optional() }),
   beers: z.array(z.object({ id: z.string(), position: z.number().int(), name: z.string() }).passthrough()).max(200),
   questions: z.array(z.object({ beer_id: z.string().nullable(), prompt: z.string(), type: z.enum(['multiple_choice', 'numeric', 'boolean']) }).passthrough()).max(1000),
 });
@@ -41,10 +42,10 @@ function downloadCsv(name: string, headers: string[], rows: Cell[][]) {
 }
 
 function setupFrom(state: AdminState) {
-  const { name, join_code, categories, tags } = state.event;
+  const { name, join_code, categories, tags, simple_ballot } = state.event;
   return {
     version: 1,
-    event: { name, join_code, categories, tags },
+    event: { name, join_code, categories, tags, simple_ballot },
     beers: state.beers.map(({ id, position, name, brewery, style, abv, price_isk, description, image_url }) =>
       ({ id, position, name, brewery, style, abv, price_isk, description, image_url })),
     questions: state.questions.map(({ beer_id, type, prompt, options, correct_option, correct_number, correct_bool, tolerance_full,
