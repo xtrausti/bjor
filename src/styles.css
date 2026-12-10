@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #14261c; color: #fbf3e4; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(170deg,#14261c,#234433); }
+.shell { @apply mx-auto max-w-xl px-4 py-7 sm:px-6; }
+.panel { @apply my-4 rounded-2xl border border-candle/40 bg-pine p-4 sm:p-6; }
+h1 { font-family: Georgia, serif; @apply text-3xl font-bold leading-tight text-candle; }
+h2 { @apply text-xl font-bold; }
+.button { @apply inline-flex min-h-11 items-center justify-center rounded-xl border border-transparent bg-cranberry px-4 py-2.5 text-base font-bold text-cream; }
+.button.secondary { @apply border-candle/60 bg-transparent; }
+.button:disabled { @apply opacity-60; }
+.field { @apply block w-full min-w-0 rounded-xl border border-pine/70 bg-cream px-3 py-2.5 text-base text-pine; }
+.option { @apply min-h-11 rounded-xl border border-cream/35 px-3 py-2 text-left text-cream; }
+.option[aria-pressed=true], .option[aria-checked=true] { @apply border-candle bg-candle font-bold text-pine; }
+.option:disabled { @apply opacity-60; }
+.muted { color: #d4dbc9; }
+.banner { @apply my-3 rounded-lg border border-candle/50 bg-pine p-3 text-candle; }
+.stars { @apply mt-1 flex flex-wrap gap-1; }
+.star { @apply grid h-11 w-11 place-content-center rounded-lg border border-cream/30 text-candle; }
+.star svg { width: 25px; height: 25px; fill: transparent; stroke: currentColor; stroke-width: 1.4; }
+.star.selected svg { fill: currentColor; }
+.star:disabled { @apply opacity-70; }
+:focus-visible { outline: 3px solid #f3d48a; outline-offset: 3px; }

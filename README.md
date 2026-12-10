@@ -1,2 +1,30 @@
-# bjor
-Vefleikur fyrir jólabjórsmakk
+# Jólabjórsmakkið
+
+Áfangi A inniheldur þátttakendaskjá, skráningu og einkunnagjöf. Stjórnborð, sjónvarpsstýring og spurningakeppni koma í áfanga B.
+
+## Prófa á tölvunni
+
+Notaðu Node.js 22.12 eða nýrra. Keyrðu `npm ci`, afritaðu `.env.example` í `.env.local` og fylltu inn Supabase-slóð og opinbera anon-lykilinn. Keyrðu `npm run dev`. Hægt er að sannreyna smíðina með `npm run build`, `npm test`, `npm run check:tv` og `npm run test:sql`.
+
+## Tengja Supabase og GitHub Pages
+
+1. Stofnaðu sérstakt Supabase-prufuverkefni. Keyrðu `supabase/schema.sql` og síðan `supabase/functions.sql` í SQL Editor. Valkvætt er að keyra `supabase/tests.sql` í tómu prufuverkefni. Prófunarfærslurnar rúllast til baka.
+2. Settu admin-lykilorð í SQL Editor með `select public.admin_set_password('...');`. Settu þitt eigið lykilorð í stað punktanna og vistaðu það í lykilorðageymslu.
+3. Í GitHub skaltu fara í **Settings → Secrets and variables → Actions → Variables**. Settu `SUPABASE_URL`, `SUPABASE_ANON_KEY` (opinbera legacy anon-lykilinn fyrir RPC og sjónvarp) og `PUBLIC_BASE_URL=https://xtrausti.github.io/bjor/`.
+4. Veldu **Settings → Pages → Source → GitHub Actions**. Þegar áfanga A hefur verið sameinað í `main` keyrir birting sjálfkrafa.
+
+## Prófa skráningu og smakk í áfanga A
+
+Opnaðu síðuna í síma og skráðu þig. Endurhladdu hana og staðfestu að þú sért enn skráð á biðskjánum. Ef þú vilt æfa einkunnagjöf áður en stjórnborðið kemur má keyra eftirfarandi í SQL Editor í tómu prufuverkefni **eftir að þú hefur skráð þig**:
+
+```sql
+with demo as (
+  insert into public.beers (event_id, position, name, brewery, style, abv, voting_open)
+  select id, 1, 'Prufubjór', 'Prufubrugg', 'Jólaöl', 5.0, true from public.events where is_active
+  returning id, event_id
+)
+update public.events e set phase = 'tasting', active_beer_id = demo.id
+from demo where e.id = demo.event_id;
+```
+
+Gefðu stjörnur, veldu bragðmerki og skrifaðu athugasemd. Athugaðu að „Vistað ✓“ komi upp og að gildin haldist eftir endurhleðslu. Slökktu tímabundið á netinu meðan skjárinn er opinn, breyttu einkunninni og tengdu aftur. Prófaðu að loka bjórnum með `update public.beers set voting_open = false where name = 'Prufubjór';`. Eftir næstu athugun eiga reitirnir að lokast.
