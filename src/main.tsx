@@ -5,6 +5,7 @@ import { api, avatars, configured, RpcError } from './lib/api';
 import type { Beer, Guest, Lobby, Rating, State } from './lib/api';
 import { deviceToken, read, readGuest, write } from './lib/storage';
 import type { Pending } from './lib/storage';
+import { Questions } from './questions';
 import './styles.css';
 
 function message(e: unknown) {
@@ -137,6 +138,7 @@ function RatingFields({ beer, state, rating, editable, change }: {
 
 function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
   const [state, setState] = useState<State>();
+  const [summary, setSummary] = useState<{points:number;rank:number|null}>();
   const [selected, setSelected] = useState<string>();
   const [connection, setConnection] = useState(navigator.onLine);
   const [failure, setFailure] = useState('');
@@ -189,6 +191,10 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
         const value = await api.state(guest.token);
         if (!active) return;
         if (observed === version.current) setState(value);
+        if (value.event.phase === 'results') {
+          const personal=await api.summary(guest.token);
+          if(active)setSummary(personal);
+        } else setSummary(undefined);
         setFailure('');
         setConnection(true);
         void flush();
@@ -226,6 +232,10 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
   const canEdit = Boolean(beer?.voting_open && live && beer.position <= live.position);
   const saved = state?.ratings.find(rating => rating.beer_id === beer?.id);
   const current = beer && (pending[beer.id]?.rating ?? saved ?? { beer_id: beer.id, scores: {}, tags: [], comment: null });
+  function updateAnswer(answer:State['answers'][number]) {
+    version.current++;
+    setState(previous=>previous&&({...previous,answers:[...previous.answers.filter(a=>a.question_id!==answer.question_id),answer]}));
+  }
 
   return <main className="shell">
     <p className="mb-2 font-bold text-candle">🍺 {state?.event.name ?? 'Jólabjórsmakkið'}</p>
@@ -238,14 +248,18 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
       <p className="muted mt-1">Þú ert skráð með nafninu {state.participant.name}.</p>
     </section> : state.event.phase === 'results' ? <section className="panel">
       <h1>Fylgstu með sjónvarpinu 📺</h1>
+      {summary&&<p className="mt-3">{summary.points} stig í spurningakeppninni{summary.rank!==null?' · '+summary.rank+'. sæti':''}</p>}
       <h2 className="mt-4">Þínar einkunnir</h2>
       {state.ratings.length ? <ul className="mt-2 space-y-2">
         {state.beers.filter(item => state.ratings.some(r => r.beer_id === item.id)).map(item => {
           const own = state.ratings.find(r => r.beer_id === item.id)!;
-          return <li key={item.id}>{item.name} · {own.scores.overall ?? '—'} af 5</li>;
+          return <li key={item.id}><strong>{item.name}</strong>
+            <p className="muted">{state.event.categories.filter(c=>own.scores[c.key]!==undefined).map(c=>c.label+' '+own.scores[c.key]+'/5').join(' · ')}</p>
+          </li>;
         })}
       </ul> : <p className="muted mt-2">Engar einkunnir enn.</p>}
     </section> : <>
+      {state.general_questions_open&&<Questions state={state} token={guest.token} update={updateAnswer}/>}
       {beer && current ? <>
         <BeerTitle beer={beer} total={state.beers.length} />
         <section className="panel">
@@ -256,6 +270,7 @@ function GuestView({ guest, onExpired }: { guest: Guest; onExpired(): void }) {
           </div>
           <RatingFields beer={beer} state={state} rating={current} editable={canEdit} change={change} />
         </section>
+        {!state.general_questions_open&&beer.id===live?.id&&<Questions state={state} token={guest.token} beerId={beer.id} update={updateAnswer}/>}
       </> : <p className="banner">Bíddu eftir að stjórnandi velji bjór.</p>}
       {state.beers.length > 0 && <nav className="flex flex-wrap gap-2" aria-label="Bjórar í smakkinu">
         {state.beers.map(item => {

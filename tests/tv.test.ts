@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { describe, expect, it } from 'vitest';
+
+class Element {
+  children: (Element | string)[] = [];
+  style: Record<string,string> = {};
+  attrs: Record<string,string> = {};
+  src = '';
+  alt = '';
+  className = '';
+  constructor(readonly tag:string) {}
+  appendChild(child:Element|string) { this.children.push(child); }
+  removeChild(child:Element|string) { this.children=this.children.filter(current=>current!==child); }
+  setAttribute(key:string,value:string) { this.attrs[key]=value; }
+  removeAttribute(key:string) { delete this.attrs[key]; }
+  get firstChild(){return this.children[0];}
+  get text():string{return this.children.map(child=>typeof child==='string'?child:child.text).join(' ');}
+  find(tag:string):Element|undefined {
+    if(this.tag===tag)return this;
+    for(const child of this.children) {
+      if(typeof child==='string')continue;
+      const found=child.find(tag);
+      if(found)return found;
+    }
+  }
+}
+
+function tv() {
+  const elements={tv:new Element('main'),connection:new Element('p'),'join-url':new Element('p')};
+  const headers:Record<string,string>={};
+  const timers:{run:()=>void;delay:number}[]=[];
+  let request:{end(status:number,body:object):void}|undefined;
+  let path='';
+  let method='';
+  class FakeXHR {
+    readyState=0;
+    status=0;
+    responseText='';
+    onreadystatechange?:()=>void;
+    constructor(){request=this;}
+    open(verb:string,url:string){method=verb;path=url;}
+    setRequestHeader(name:string,value:string){headers[name]=value;}
+    send(){}
+    end(status:number,body:object){this.status=status;this.readyState=4;this.responseText=JSON.stringify(body);this.onreadystatechange?.();}
+  }
+  const document={getElementById:(id:keyof typeof elements)=>elements[id],
+    createElement:(tag:string)=>new Element(tag),createTextNode:(value:string)=>value};
+  const url='https://xtrausti.github.io/bjor/';
+  runInNewContext(readFileSync(new URL('../public/tv.js',import.meta.url),'utf8'),{
+    document, XMLHttpRequest:FakeXHR, location:{search:'?snow=0',reload(){}},
+    window:{ APP_CONFIG:{supabaseUrl:'https://project.supabase.co',supabaseAnonKey:'demo-public-key',publicBaseUrl:url},
+      setTimeout(run:()=>void,delay:number){timers.push({run,delay});return timers.length;},clearTimeout(){} },
+  });
+  return {elements,headers,timers,url,request:()=>request!,path,method};
+}
+
+describe('ES5 television screen',()=>{
+  it('polls the exact public RPC and shows the participant QR path and URL',()=>{
+    const {elements,headers,request,path,method,url,timers}=tv();
+    expect(method).toBe('POST');
+    expect(path).toBe('https://project.supabase.co/rest/v1/rpc/tv_get_display');
+    expect(headers.Authorization).toBe('Bearer demo-public-key');
+    request().end(200,{mode:'welcome',version:'v1',data:{title:'Jólabjórsmakkið',people:[{name:'Helga',avatar:'stufur'}]}});
+    expect(elements.tv.find('img')?.src).toBe('./qr.svg');
+    expect(elements.tv.text).toContain(url);
+    expect(elements.tv.text).toContain('Helga');
+    expect(timers.some(t=>t.delay===2000)).toBe(true);
+  });
+  it('shows connection feedback and schedules a reload after repeated failures',()=>{
+    const {elements,request,timers}=tv();
+    for(let i=0;i<3;i++){
+      request().end(503,{});
+      if(i<2)timers.find(t=>t.delay===2000&&t.run)?.run();
+    }
+    expect(elements.connection.attrs).not.toHaveProperty('hidden');
+    expect(timers.some(t=>t.delay===30000)).toBe(true);
+  });
+});
