@@ -86,7 +86,26 @@ describe('ES5 television screen',()=>{
     ]}});
     expect(elements.tv.find('img')?.src).toBe('https://example.com/beer.jpg');
     expect(elements.tv.text).toContain('Meðalgisk (2) 499 kr. Rétt verð 599 kr. Frávik 16,7% undir');
-    expect(elements.tv.text).toContain('Bragð ★ 4,2 / 5');
+    expect(elements.tv.text).toMatch(/Bragð [★\s]+4,2/);
     expect(elements.tv.text).toMatch(/Jólanótt\s+Engin verðspurning/);
+  });
+  it('shows five stars, fills fractions and gives matching best beers the category badge',()=>{
+    const {elements,request}=tv();
+    request().end(200,{mode:'tasting_results',version:'v3',data:{beers:[
+      {name:'Fyrsti',stars:[{label:'Umbúðir',average:3},{label:'Bragð',average:3.31}]},
+      {name:'Annar',stars:[{label:'Umbúðir',average:3},{label:'Bragð',average:3.34}]},
+      {name:'Þriðji',stars:[{label:'Umbúðir',average:null},{label:'Bragð',average:null}]},
+    ]}});
+    const cards=elements.tv.find('div')?.children as Element[];
+    expect(cards.map(card=>card.className)).toEqual(['result-card result-card-winner','result-card result-card-winner','result-card']);
+    expect(cards[0].text).toContain('Bestu umbúðir');
+    expect(cards[0].text).not.toContain('Besta bragðið');
+    expect(cards[1].text).toContain('Bestu umbúðir Besta bragðið');
+    const rows=(cards[0].find('dl')?.children as Element[]);
+    const fills=(row:Element)=>(row.find('dd')?.children[0] as Element).children.map(star=>
+      ((star as Element).children[1] as Element).style.width);
+    expect(fills(rows[0])).toEqual(['100%','100%','100%','0%','0%']);
+    expect(fills(rows[1])).toEqual(['100%','100%','100%','31%','0%']);
+    expect(rows[0].text).toContain('3,0');
   });
 });
